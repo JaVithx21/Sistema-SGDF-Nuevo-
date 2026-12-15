@@ -93,16 +93,36 @@ export interface ParadaGuardada {
     saldoPendiente: number;
 }
 
+/** Liquidación de una ruta cerrada (PBI-14, cerrar_ruta()). */
+export interface LiquidacionGuardada {
+    efectivoRegistrado: number;
+    efectivoRecibido: number;
+    /** Recibido menos registrado: negativo = falta dinero. */
+    diferencia: number;
+    kmReales: number | null;
+    litros: number | null;
+    costoCombustible: number | null;
+    entregadas: number;
+    noEntregadas: number;
+    /** SE-02: % de paradas marcadas en el orden planificado. */
+    ordenSeguidoPct: number | null;
+    nota: string | null;
+}
+
 export interface RutaGuardada {
     id: number;
     estado: string;
     choferNombre: string;
     patente: string | null;
     kmPlanificados: number | null;
+    litrosPlanificados: number | null;
+    costoPlanificado: number | null;
     simulada: boolean;
     geojsonRuta: Record<string, unknown> | null;
     deposito: { nombre: string; lat: number; lng: number } | null;
     paradas: ParadaGuardada[];
     /** PBI-11.2 / H-04: lo que el jefe cuadra sin llamar al chofer. */
     resumenCobros: { efectivo: number; transferencia: number; pendiente: number; cobrosRegistrados: number };
+    /** null = la ruta todavía no se cierra. */
+    liquidacion: LiquidacionGuardada | null;
 }

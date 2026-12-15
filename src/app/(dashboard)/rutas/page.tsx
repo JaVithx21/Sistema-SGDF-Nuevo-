@@ -52,7 +52,7 @@ export default async function RutasPage(props: {
         supabase
             .from('rutas_diarias')
             .select(
-                'id, estado, km_planificados, simulada, geojson_ruta, created_at, choferes(nombre_completo), vehiculos(patente), sucursales(nombre, lat, lng), ruta_paradas(id, orden, estado, motivo_fallo, entregado_at, pedido_id, lat_destino, lng_destino, pedidos(saldo, clientes(razon_social)))'
+                'id, estado, km_planificados, bencina_proyectada_lts, costo_bencina_proyectado, simulada, geojson_ruta, created_at, choferes(nombre_completo), vehiculos(patente), sucursales(nombre, lat, lng), ruta_paradas(id, orden, estado, motivo_fallo, entregado_at, pedido_id, lat_destino, lng_destino, pedidos(saldo, clientes(razon_social))), liquidaciones_ruta(km_reales, bencina_real_lts, costo_bencina_real, total_cobrado_efectivo, efectivo_recibido, diferencia_efectivo, paradas_exitosas, paradas_fallidas, adherencia_pct, nota_cierre)'
             )
             .eq('fecha', fecha)
             .order('created_at', { ascending: false }),
@@ -155,17 +155,34 @@ export default async function RutasPage(props: {
                 saldoPendiente: Math.max(aNumero(uno(rp.pedidos)?.saldo) ?? 0, 0),
             }))
             .sort((a, b) => a.orden - b.orden);
+        const liq = uno(r.liquidaciones_ruta);
         return {
             id: Number(r.id),
             estado: String(r.estado),
             choferNombre: uno(r.choferes)?.nombre_completo ?? 'Sin chofer',
             patente: uno(r.vehiculos)?.patente ?? null,
             kmPlanificados: aNumero(r.km_planificados),
+            litrosPlanificados: aNumero(r.bencina_proyectada_lts),
+            costoPlanificado: aNumero(r.costo_bencina_proyectado),
             simulada: Boolean(r.simulada),
             geojsonRuta: r.geojson_ruta && typeof r.geojson_ruta.type === 'string' ? r.geojson_ruta : null,
             deposito: suc && depLat !== null && depLng !== null ? { nombre: String(suc.nombre), lat: depLat, lng: depLng } : null,
             paradas,
             resumenCobros: calcularResumenCobros(paradas),
+            liquidacion: liq
+                ? {
+                    efectivoRegistrado: aNumero(liq.total_cobrado_efectivo) ?? 0,
+                    efectivoRecibido: aNumero(liq.efectivo_recibido) ?? 0,
+                    diferencia: aNumero(liq.diferencia_efectivo) ?? 0,
+                    kmReales: aNumero(liq.km_reales),
+                    litros: aNumero(liq.bencina_real_lts),
+                    costoCombustible: aNumero(liq.costo_bencina_real),
+                    entregadas: Number(liq.paradas_exitosas),
+                    noEntregadas: Number(liq.paradas_fallidas),
+                    ordenSeguidoPct: aNumero(liq.adherencia_pct),
+                    nota: liq.nota_cierre ?? null,
+                }
+                : null,
         };
     });
     /* eslint-enable @typescript-eslint/no-explicit-any */

@@ -17,9 +17,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             />
 
             {/* Content Layer */}
-            <div className="relative z-10 w-full flex justify-center">
+            <main className="relative z-10 w-full flex justify-center">
                 {children}
-            </div>
+            </main>
         </div>
     );
 }

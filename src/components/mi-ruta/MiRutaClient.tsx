@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import {
     MapPin,
     Navigation,
@@ -85,6 +85,12 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
+    // Al abrir el panel de entrega o de motivo, el foco pasa a él (RNF-ACC-01)
+    const panelRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (modo !== 'normal') panelRef.current?.focus();
+    }, [modo]);
+
     const pendiente = parada.estado === 'pendiente';
     const navegar = urlNavegacion(parada);
     const estadoUi = ESTADO_UI[parada.estado];
@@ -154,6 +160,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                     className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-base font-black ${
                         pendiente ? 'bg-[#005088] text-white' : 'bg-slate-200 text-slate-500'
                     }`}
+                    role="img"
                     aria-label={`Parada ${parada.orden}`}
                 >
                     {parada.orden}
@@ -222,7 +229,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                                 Navegar
                             </a>
                         ) : (
-                            <span className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-100 text-sm font-bold text-slate-300">
+                            <span className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-100 text-sm font-bold text-slate-500">
                                 <Navigation size={16} />
                                 Sin dirección
                             </span>
@@ -236,7 +243,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                                 Llamar
                             </a>
                         ) : (
-                            <span className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-100 text-sm font-bold text-slate-300">
+                            <span className="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-100 text-sm font-bold text-slate-500">
                                 <Phone size={16} />
                                 Sin teléfono
                             </span>
@@ -254,7 +261,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                             <button
                                 type="button"
                                 onClick={() => { setError(null); setModo('confirmar_entrega'); }}
-                                className="flex items-center justify-center gap-2 py-3 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700"
+                                className="flex items-center justify-center gap-2 py-3 rounded-lg bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800"
                             >
                                 <CheckCircle2 size={18} />
                                 Entregado
@@ -271,7 +278,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                     )}
 
                     {modo === 'confirmar_entrega' && (
-                        <div className="space-y-3">
+                        <div ref={panelRef} tabIndex={-1} role="group" aria-label={`Entrega a ${parada.razon_social}`} className="space-y-3 outline-none">
                             <p className="text-sm font-semibold text-slate-700">Entrega a {parada.razon_social}</p>
 
                             {/* Cobro en terreno (PBI-11.1) */}
@@ -344,7 +351,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                                     type="button"
                                     onClick={confirmarEntrega}
                                     disabled={isPending}
-                                    className="flex items-center justify-center gap-2 py-3 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60"
+                                    className="flex items-center justify-center gap-2 py-3 rounded-lg bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 disabled:opacity-60"
                                 >
                                     {isPending ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
                                     Confirmar entrega
@@ -362,7 +369,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                     )}
 
                     {modo === 'fallo' && (
-                        <div className="space-y-2">
+                        <div ref={panelRef} tabIndex={-1} role="group" aria-label={`No entregado a ${parada.razon_social}`} className="space-y-2 outline-none">
                             <label htmlFor={`motivo-${parada.parada_id}`} className="block text-sm font-semibold text-slate-700">
                                 ¿Por qué no se pudo entregar?
                             </label>
@@ -386,6 +393,7 @@ function ParadaCard({ parada, esSiguiente }: { parada: ParadaChoferRow; esSiguie
                                     rows={2}
                                     disabled={isPending}
                                     placeholder="Describe qué pasó"
+                                    aria-label="Describe qué pasó"
                                     className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 text-sm outline-none focus:ring-2 focus:ring-[#005088]"
                                 />
                             )}
@@ -485,6 +493,7 @@ export function MiRutaClient({ paradas, estadoCarga }: MiRutaClientProps) {
                 <div
                     className="h-2 bg-slate-100 rounded-full overflow-hidden"
                     role="progressbar"
+                    aria-label="Avance de la ruta"
                     aria-valuenow={progreso}
                     aria-valuemin={0}
                     aria-valuemax={100}

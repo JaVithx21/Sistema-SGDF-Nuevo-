@@ -17,6 +17,7 @@ import {
     Truck,
 } from 'lucide-react';
 import { calcularRuta, guardarRuta } from '@/app/(dashboard)/rutas/actions';
+import { CierreRuta } from '@/components/rutas/CierreRuta';
 import { MapaRutaWrapper } from '@/components/rutas/MapaRutaWrapper';
 import { formatearCLP } from '@/lib/rutas/validar-cobro';
 import type {
@@ -40,7 +41,7 @@ const fmt = (n: number, dec = 2) => n.toLocaleString('es-CL', { maximumFractionD
 
 function BarraCapacidad({ etiqueta, usado, capacidad, unidad }: { etiqueta: string; usado: number; capacidad: number | null; unidad: string }) {
     if (capacidad === null) {
-        return <p className="text-xs text-slate-400">{etiqueta}: {fmt(usado)} {unidad} (vehículo sin capacidad registrada)</p>;
+        return <p className="text-xs text-slate-500">{etiqueta}: {fmt(usado)} {unidad} (vehículo sin capacidad registrada)</p>;
     }
     const pct = capacidad > 0 ? (usado / capacidad) * 100 : 0;
     const excedido = pct > 100;
@@ -48,7 +49,7 @@ function BarraCapacidad({ etiqueta, usado, capacidad, unidad }: { etiqueta: stri
         <div className="space-y-1">
             <div className="flex justify-between text-xs">
                 <span className="text-slate-500">{etiqueta}</span>
-                <span className={`font-semibold ${excedido ? 'text-rose-600' : 'text-slate-700'}`}>
+                <span className={`font-semibold ${excedido ? 'text-rose-700' : 'text-slate-700'}`}>
                     {fmt(usado)} / {fmt(capacidad)} {unidad}
                 </span>
             </div>
@@ -67,7 +68,7 @@ function Dato({ titulo, valor, nota }: { titulo: string; valor: string; nota?: s
         <div className="text-center">
             <p className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">{titulo}</p>
             <p className="text-xl font-black text-slate-900">{valor}</p>
-            {nota && <p className="text-[10px] text-slate-400">{nota}</p>}
+            {nota && <p className="text-[10px] text-slate-500">{nota}</p>}
         </div>
     );
 }
@@ -202,7 +203,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
             {/* ─── Encabezado ─────────────────────────────────────────── */}
             <div className="flex items-end justify-between gap-4 flex-wrap">
                 <div>
-                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Planificación de Rutas</h2>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Planificación de Rutas</h1>
                     <p className="text-slate-500 mt-1">
                         Calcula el orden de entrega con OpenRouteService respetando la capacidad del furgón y los horarios de recepción.
                     </p>
@@ -212,7 +213,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                     <input
                         type="date"
                         value={fecha}
-                        min={hoy}
+                        aria-label="Fecha de las rutas"
                         onChange={(e) => e.target.value && cambiarFecha(e.target.value)}
                         className="pl-10 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#005088]"
                     />
@@ -225,7 +226,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                 </p>
             )}
             {exito && (
-                <p className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg text-sm">
+                <p className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg text-sm" role="status">
                     <CheckCircle2 size={16} className="shrink-0" /> {exito}
                 </p>
             )}
@@ -288,9 +289,9 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
 
                     <section className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="font-bold text-slate-800 text-sm">
+                            <h2 className="font-bold text-slate-800 text-sm">
                                 Pedidos por planificar <span className="ml-1 bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full">{conUbicacion.length}</span>
-                            </h3>
+                            </h2>
                             <button onClick={alternarTodos} className="text-xs text-[#005088] hover:underline font-semibold">
                                 {filtrados.length > 0 && filtrados.every((p) => seleccion.has(p.id)) ? 'Quitar todos' : 'Seleccionar todos'}
                             </button>
@@ -300,6 +301,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
                             <input
                                 placeholder="Filtrar por cliente, dirección o N°..."
+                                aria-label="Filtrar pedidos"
                                 value={filtro}
                                 onChange={(e) => setFiltro(e.target.value)}
                                 className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#005088]/30"
@@ -308,7 +310,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
 
                         <ul className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
                             {filtrados.length === 0 ? (
-                                <li className="text-sm text-slate-400 text-center py-6">No hay pedidos con ubicación pendientes de ruta.</li>
+                                <li className="text-sm text-slate-500 text-center py-6">No hay pedidos con ubicación pendientes de ruta.</li>
                             ) : (
                                 filtrados.map((p) => (
                                     <li key={p.id}>
@@ -363,14 +365,14 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                 <div className="space-y-4 min-w-0">
                     <div className="h-[440px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                         {calculando ? (
-                            <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-3 animate-pulse">
+                            <div className="h-full flex flex-col items-center justify-center text-slate-600 gap-3 animate-pulse">
                                 <Route size={44} />
                                 <p className="font-medium">Calculando la ruta...</p>
                             </div>
                         ) : mapa ? (
                             <MapaRutaWrapper deposito={mapa.deposito} paradas={mapa.paradas} geojsonRuta={mapa.geojsonRuta} />
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-3">
+                            <div className="h-full flex flex-col items-center justify-center text-slate-600 gap-3">
                                 <Route size={44} />
                                 <p className="font-medium">Selecciona pedidos y calcula la ruta, o elige una ruta guardada.</p>
                             </div>
@@ -420,7 +422,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                                 <button
                                     onClick={handleGuardar}
                                     disabled={guardando || ruta.paradas.length === 0}
-                                    className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-xl font-bold flex items-center gap-2"
+                                    className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 text-white rounded-xl font-bold flex items-center gap-2"
                                 >
                                     {guardando ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                                     Guardar y asignar al chofer
@@ -431,9 +433,9 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
 
                     {/* ─── Rutas guardadas de la fecha ─────────────────── */}
                     <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-                        <h3 className="text-sm font-bold text-slate-800 mb-3">Rutas del {fecha.split('-').reverse().join('-')} ({rutas.length})</h3>
+                        <h2 className="text-sm font-bold text-slate-800 mb-3">Rutas del {fecha.split('-').reverse().join('-')} ({rutas.length})</h2>
                         {rutas.length === 0 ? (
-                            <p className="text-sm text-slate-400">No hay rutas guardadas para esta fecha.</p>
+                            <p className="text-sm text-slate-500">No hay rutas guardadas para esta fecha.</p>
                         ) : (
                             <ul className="space-y-2">
                                 {rutas.map((r) => {
@@ -444,6 +446,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                                         <li key={r.id}>
                                             <button
                                                 onClick={() => { setRuta(null); setRutaVistaId(r.id); }}
+                                                aria-pressed={activa}
                                                 className={`w-full text-left p-3 rounded-lg border flex items-center justify-between gap-3 transition-all ${
                                                     activa ? 'border-[#005088] bg-blue-50' : 'border-slate-100 bg-slate-50 hover:border-slate-300'
                                                 }`}
@@ -455,11 +458,12 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                                                     <span className="block text-xs text-slate-500">
                                                         {r.paradas.length} paradas{r.kmPlanificados !== null ? ` · ${fmt(r.kmPlanificados, 1)} km` : ''}
                                                         {r.simulada ? ' · simulada' : ''}
+                                                        {r.liquidacion ? ' · cerrada' : ''}
                                                     </span>
                                                 </span>
                                                 <span className="text-xs font-semibold text-right shrink-0">
                                                     <span className="text-emerald-700">{entregadas} entregadas</span>
-                                                    {fallidas > 0 && <span className="text-rose-600"> · {fallidas} fallidas</span>}
+                                                    {fallidas > 0 && <span className="text-rose-700"> · {fallidas} fallidas</span>}
                                                     <span className="block text-slate-500">{r.paradas.length - entregadas - fallidas} pendientes</span>
                                                 </span>
                                             </button>
@@ -472,9 +476,9 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                         {/* Detalle de la ruta seleccionada: lo que registró el chofer (SE-03, F-06) */}
                         {rutaVista && !ruta && (
                             <div className="mt-4 border-t border-slate-100 pt-4">
-                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                                     Detalle de la ruta #{rutaVista.id}
-                                </h4>
+                                </h3>
 
                                 {/* Cobros de la ruta (PBI-11.2, H-04): el jefe cuadra sin llamar al chofer */}
                                 <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -492,7 +496,7 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                                         </div>
                                         <div>
                                             <p className="text-[10px] font-bold text-slate-500 uppercase">Pendiente</p>
-                                            <p className={`text-sm font-black ${rutaVista.resumenCobros.pendiente > 0 ? 'text-amber-700' : 'text-slate-400'}`}>
+                                            <p className={`text-sm font-black ${rutaVista.resumenCobros.pendiente > 0 ? 'text-amber-700' : 'text-slate-500'}`}>
                                                 {formatearCLP(rutaVista.resumenCobros.pendiente)}
                                             </p>
                                         </div>
@@ -539,6 +543,8 @@ export function PlanificadorRutas({ fecha, hoy, pedidos, choferes, sucursales, r
                                         </li>
                                     ))}
                                 </ol>
+
+                                <CierreRuta key={rutaVista.id} ruta={rutaVista} />
                             </div>
                         )}
                     </section>

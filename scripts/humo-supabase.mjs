@@ -1,8 +1,8 @@
-// Prueba de humo contra Supabase real + medición RNF-PERF-03 (Incremento 2).
+// Prueba de humo contra Supabase real + medición RNF-PERF-03 (versión final).
 //
 // Complementa las pruebas PGlite del CI (observación C10 de la segunda defensa):
 // ejecuta las funciones del servidor contra la base del proyecto, con los roles
-// reales, y deja el resultado en docs/incremento-2/humo-supabase.json.
+// reales, y deja el resultado en docs/liberacion/humo-supabase.json.
 //
 // Requisitos:
 //   1. Migraciones aplicadas, supabase/seed.sql y supabase/seed_medicion.sql
@@ -12,10 +12,10 @@
 //      HUMO_CHOFER_PASSWORD, HUMO_JEFE_EMAIL y HUMO_JEFE_PASSWORD.
 //
 // Uso: npm run humo
-// Marca las 20 paradas como entregadas: para repetirla, volver a ejecutar
+// Marca las 20 paradas como entregadas y cierra la ruta: para repetirla, volver a ejecutar
 // supabase/seed_medicion.sql.
 
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -146,6 +146,40 @@ if (pendientes.length === 0) {
         registrar('DEF-15', 'guardar_ruta revalida en la base y rechaza datos inválidos (P0001)', error?.code === 'P0001', error?.message ?? 'SE GUARDÓ');
     }
 
+    // ─── 4. Cierre de la ruta (PBI-14) ──────────────────────────────────────
+    const { data: paradas } = await jefe.from('ruta_paradas').select('ruta_id, pedido_id').in('id', ids);
+    const rutaId = paradas?.[0]?.ruta_id;
+    const cierre = { p_ruta_id: rutaId, p_efectivo_recibido: esperado, p_km_reales: 82.5, p_litros: 9.1 };
+    {
+        const { data } = await jefe.from('pedidos').select('estado').in('id', (paradas ?? []).map((p) => p.pedido_id));
+        const entregados = (data ?? []).filter((p) => p.estado === 'entregado').length;
+        registrar('DEF-18', 'los pedidos entregados por el chofer quedan como entregados', entregados === ids.length, `${entregados}/${ids.length}`);
+    }
+    {
+        const { error } = await chofer.rpc('cerrar_ruta', cierre);
+        registrar('AC-LIQ-06', 'el chofer no puede cerrar la ruta', error?.code === '42501', error ? `rechazado (${error.code})` : 'SE EJECUTÓ');
+    }
+    {
+        const { error } = await jefe.rpc('cerrar_ruta', { ...cierre, p_efectivo_recibido: esperado - 1000 });
+        registrar('AC-LIQ-02', 'una diferencia de caja sin observación se rechaza', error?.code === 'P0001', error?.message ?? 'SE GUARDÓ');
+    }
+    {
+        // Dos sesiones distintas a la vez: FOR UPDATE las pone en fila
+        const jefe2 = await iniciarSesion(process.env.HUMO_JEFE_EMAIL, process.env.HUMO_JEFE_PASSWORD);
+        const r = await Promise.all([jefe.rpc('cerrar_ruta', cierre), jefe2.rpc('cerrar_ruta', cierre)]);
+        const guardados = r.filter((x) => !x.error).length;
+        const rechazo = r.find((x) => x.error)?.error;
+        registrar('AC-LIQ-04', 'dos cierres simultáneos: uno se guarda y el otro se rechaza',
+            guardados === 1 && /ya fue cerrada/.test(rechazo?.message ?? ''), `${guardados} guardado(s) · ${rechazo?.message ?? 'sin rechazo'}`);
+    }
+    {
+        const { data } = await jefe.from('liquidaciones_ruta').select('total_cobrado_efectivo, diferencia_efectivo, paradas_exitosas').eq('ruta_id', rutaId);
+        const l = data?.[0];
+        registrar('AC-LIQ-01', 'una liquidación, con el efectivo igual a lo cobrado y diferencia 0',
+            data?.length === 1 && Number(l.total_cobrado_efectivo) === esperado && Number(l.diferencia_efectivo) === 0 && l.paradas_exitosas === ids.length,
+            `${data?.length ?? 0} liquidación(es)`);
+    }
+
     resultados.push({ medicion: 'RNF-PERF-03', repeticiones: tiempos.length, medianaMs: Math.round(p50), p95Ms: Math.round(p95), maxMs: Math.round(max) });
 }
 
@@ -160,8 +194,9 @@ const salida = {
     total: verificaciones.length,
     resultados,
 };
-writeFileSync(new globalThis.URL('../docs/incremento-2/humo-supabase.json', import.meta.url), `${JSON.stringify(salida, null, 2)}\n`);
+mkdirSync(new globalThis.URL('../docs/liberacion/', import.meta.url), { recursive: true });
+writeFileSync(new globalThis.URL('../docs/liberacion/humo-supabase.json', import.meta.url), `${JSON.stringify(salida, null, 2)}\n`);
 
-console.log(`\n${aprobadas}/${verificaciones.length} verificaciones correctas → docs/incremento-2/humo-supabase.json`);
+console.log(`\n${aprobadas}/${verificaciones.length} verificaciones correctas → docs/liberacion/humo-supabase.json`);
 console.log('Para repetirla: volver a ejecutar supabase/seed_medicion.sql en el SQL Editor.');
 process.exit(aprobadas === verificaciones.length ? 0 : 1);
