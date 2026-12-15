@@ -23,10 +23,11 @@ El aviso indica la causa:
 | El aviso dice | Qué hacer |
 |---|---|
 | «No hay API key de OpenRouteService configurada» | Completar `ORS_API_KEY` en `.env.local` y reiniciar con `npm start` |
-| «OpenRouteService rechazó el token (401/403)» | Revisar la clave y la cuota diaria en el panel de OpenRouteService, y corregirla |
+| «OpenRouteService rechazó el token (401/403)» | Revisar la clave y la cuota diaria en [account.heigit.org](https://account.heigit.org), y corregirla |
 | «no respondió en 8 segundos» | Esperar unos minutos y volver a calcular |
 | «Alguna dirección queda a más de 350 m de una calle» | Corregir la ubicación del cliente en el mapa (Clientes → Editar) |
-| «OpenRouteService devolvió un error» | Revisar la cuota: el plan gratuito permite 50 optimizaciones al día. Se renueva al día siguiente |
+| «OpenRouteService devolvió un error», y la consola muestra `respondió 410` o `respondió 404` | El proveedor cambió la dirección de su servicio, como ocurrió el 24-11-2026 (DEF-23). Revisar sus avisos en [ask.openrouteservice.org](https://ask.openrouteservice.org) y actualizar las direcciones en `src/lib/rutas/ors.ts` y `src/lib/geocoding.ts` |
+| «OpenRouteService devolvió un error», con otro código | Revisar la cuota: el plan gratuito permite 50 optimizaciones al día. Se renueva al día siguiente |
 
 **Confirmación:** al volver a calcular, la ruta dice «Ruta optimizada con OpenRouteService».
 

@@ -24,6 +24,7 @@ describe('geocodificarDireccion (PBI-01)', () => {
 
         expect(r).toEqual({ lat: -34.6325, lng: -71.3552 });
         const url = new URL(fetchMock.mock.calls[0][0]);
+        expect(url.origin + url.pathname).toBe('https://api.heigit.org/pelias/v1/search'); // DEF-23
         expect(url.searchParams.get('text')).toBe('C. La Paz 144, Santa Cruz');
         expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
     });

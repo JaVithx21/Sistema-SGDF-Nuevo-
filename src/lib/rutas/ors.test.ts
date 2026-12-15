@@ -40,6 +40,11 @@ describe('REG-04 · calcularConOrs', () => {
         expect(r.simulada).toBe(false);
         expect(r.resultado.visitas.map((v) => v.pedidoId)).toEqual([2, 1]);
         expect(r.geojsonRuta).toEqual(geojson);
+        // DEF-23: api.openrouteservice.org responde 410 desde el 2026-11-24
+        expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
+            'https://api.heigit.org/vroom/v0',
+            'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+        ]);
         // timeout en ambas llamadas y options.g en la optimización
         expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
         expect(JSON.parse(fetchMock.mock.calls[0][1].body).options).toEqual({ g: true });
