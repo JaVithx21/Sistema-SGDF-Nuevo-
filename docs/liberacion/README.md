@@ -24,12 +24,12 @@ Las razones de lo postergado están en [CONTRIBUTING.md](../../CONTRIBUTING.md#t
 |---|---|---|
 | GATE-01 | Sin defectos bloqueantes ni altos abiertos | [defectos.md](defectos.md) |
 | GATE-02 | Criterios de aceptación comprometidos en verde | [aceptacion.md](aceptacion.md) |
-| GATE-03 | Regresión REG-01 a REG-08 en verde | CI de la candidata |
-| GATE-04 | Permisos probados, 0 secretos y 0 vulnerabilidades altas o críticas | [aceptacion.md](aceptacion.md) y `npm audit` |
-| GATE-05 | Instalación desde cero y prueba de humo correctas | Verificación de la candidata |
-| GATE-06 | Transferencia a un tercero aprobada, con sus hallazgos corregidos | Registro de la prueba |
+| GATE-03 | Regresión REG-01 a REG-08 en verde | [verificacion.md](verificacion.md) |
+| GATE-04 | Permisos probados, 0 secretos y 0 vulnerabilidades altas o críticas | [aceptacion.md](aceptacion.md) y [verificacion.md](verificacion.md) |
+| GATE-05 | Instalación desde cero y prueba de humo correctas | [verificacion.md](verificacion.md) |
+| GATE-06 | Transferencia a un tercero aprobada, con sus hallazgos corregidos | [transferencia.md](transferencia.md) |
 
-`v1.0.0` se crea solo si se cumplen todas. Los resultados sobre la candidata se registran en el acta, en esta misma carpeta.
+`v1.0.0` se crea solo si se cumplen todas. La decisión está en el [acta de liberación](acta.md).
 
 ## Documentación
 

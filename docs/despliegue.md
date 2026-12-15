@@ -59,7 +59,7 @@ npx supabase db push --linked
 La base solo permite crear usuarios cuyo correo ya esté autorizado, por eso el orden importa.
 
 1. En *SQL Editor*, pega y ejecuta el contenido de `supabase/seed.sql`. Autoriza los dos correos de prueba.
-2. En *Authentication → Users → Add user → Create new user*, crea estos dos usuarios con la contraseña que elijas y la opción **Auto Confirm User** marcada:
+2. En *Authentication → Users → Add user → Create new user*, crea estos dos usuarios con una contraseña de **8 caracteres o más** y la opción **Auto Confirm User** marcada. Supabase acepta contraseñas más cortas, pero la aplicación no las deja entrar:
 
    | Correo | Rol |
    |---|---|
@@ -140,6 +140,7 @@ El detalle de cada pantalla está en el [manual de usuario](manual-usuario.md). 
 | `db push` no logra conectarse | La red bloquea el puerto de la base | Usa otra red o la alternativa con *SQL Editor* |
 | «Database error creating new user» al crear un usuario | El correo no está autorizado | Ejecuta antes `supabase/seed.sql` |
 | `seed_planificar.sql` dice que falta el chofer de prueba | Se ejecutó antes de crear los usuarios | Crea los usuarios y ejecuta `seed.sql` otra vez |
+| El ingreso responde «Los datos ingresados no son válidos» con el correo correcto | La contraseña tiene menos de 8 caracteres | En *Authentication → Users*, elimina el usuario y créalo de nuevo con una contraseña de 8 caracteres o más |
 | El inicio de sesión rechaza al usuario recién creado | Faltó marcar **Auto Confirm User** | Elimina el usuario en *Authentication* y créalo de nuevo con la opción marcada |
 | `npm run build` no logra descargar la fuente Manrope | Sin conexión a internet | Conéctate y repite el comando |
 | `npm run build` avisa que `middleware` está obsoleto | Aviso de Next.js, no es un error | Se puede ignorar |

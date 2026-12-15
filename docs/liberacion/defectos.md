@@ -15,6 +15,7 @@ DEF-16 a DEF-22 se encontraron al revisar `v0.3.0-rc.1`; DEF-23 y DEF-24, al pre
 | DEF-22 | Una función del esquema asignaba administrador a un correo fijo | Baja | Cerrado | `feat/cierre-ruta-db`: regla eliminada · prueba DEF-22 |
 | DEF-23 | OpenRouteService retiró su dirección anterior el 24-11-2026 y respondía 410: las rutas salían «simuladas» y no se ubicaban direcciones nuevas | Alta | Cerrado | `fix/openrouteservice`: direcciones nuevas del proveedor · `ors.test.ts` y `geocoding.test.ts` |
 | DEF-24 | El ingreso mostraba una versión fija, «v2.4.0», distinta de la publicada | Baja | Cerrado | `fix/openrouteservice`: se lee de `package.json` |
+| DEF-25 | La guía permitía crear usuarios con cualquier contraseña: Supabase acepta 6 caracteres, pero el ingreso exige 8 y responde «Los datos ingresados no son válidos». Detectado en las OPS sobre `v1.0.0-rc.1` | Media | Cerrado | `docs/liberacion`: `despliegue.md` pide 8 caracteres o más y lo explica en *Problemas frecuentes* |
 
 ## Riesgos residuales
 
