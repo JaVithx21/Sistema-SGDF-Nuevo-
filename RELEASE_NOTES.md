@@ -25,6 +25,7 @@ Cierra el recorrido completo de una ruta de entrega: **ubicar → planificar →
 | DEF-22 | Se elimina una regla que asignaba administrador a un correo fijo |
 | DEF-23 | Se actualizan las direcciones de OpenRouteService, que retiró las anteriores el 24-11-2026. La misma clave sigue funcionando |
 | DEF-24 | El ingreso muestra la versión instalada |
+| DEF-25 | La guía de instalación indica que la contraseña necesita 8 caracteres o más. Antes se podía crear un usuario que no lograba ingresar |
 
 ### Requisitos
 Node.js 20.9 o superior y un proyecto de Supabase. La clave de OpenRouteService es opcional.

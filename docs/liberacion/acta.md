@@ -16,7 +16,7 @@
 | GATE-03 | REG-01 a REG-08 en verde | [verificacion.md](verificacion.md) | Cumple: 73 de 73 |
 | GATE-04 | Permisos probados, 0 secretos y 0 vulnerabilidades altas o críticas | [verificacion.md](verificacion.md) | Cumple: humo 22 de 22 y `npm audit` en 0 |
 | GATE-05 | Instalación desde cero y prueba de humo correctas | [verificacion.md](verificacion.md) | Cumple: clon limpio, instalación del equipo con una base nueva y humo 22 de 22 |
-| GATE-06 | Transferencia aprobada, con sus hallazgos corregidos | [transferencia.md](transferencia.md) | Cumple con observaciones: la persona completó el recorrido y no informó hallazgos, pero la prueba no se observó en directo y sus capturas no muestran una base vacía |
+| GATE-06 | Transferencia aprobada, con sus hallazgos corregidos | [transferencia.md](transferencia.md) | Cumple con observaciones: la persona informó que completó el recorrido sin problemas, pero la prueba no se observó en directo y no hay capturas de su recorrido |
 
 ## Limitaciones aceptadas
 
@@ -30,7 +30,7 @@
 
 **LIBERAR CON RESTRICCIONES**
 
-Motivo: GATE-01 a GATE-05 se cumplen, y la persona externa completó el recorrido sobre la candidata sin hallazgos. La restricción es que esa transferencia no se observó por tarea ni partió de una base vacía; la instalación desde cero la comprobó el equipo.
+Motivo: GATE-01 a GATE-05 se cumplen, y la persona externa informó que completó el recorrido sobre la candidata sin problemas. La restricción es que esa prueba no se observó en directo; la instalación desde cero la comprobó el equipo.
 
 | Responsable | Rol |
 |---|---|

@@ -12,7 +12,7 @@ Que una persona ajena al proyecto pueda instalar, usar y operar el sistema con l
 
 | | |
 |---|---|
-| **Incluye** | Cierre de ruta con liquidación (PBI-14) · orden seguido (SE-02) · volumen y peso del producto (RSK-03) · DEF-16 a DEF-24 · control de salud · guías de instalación, uso y operación |
+| **Incluye** | Cierre de ruta con liquidación (PBI-14) · orden seguido (SE-02) · volumen y peso del producto (RSK-03) · DEF-16 a DEF-25 · control de salud · guías de instalación, uso y operación |
 | **Posterga** | Índice de eficiencia (IEL) · ubicación por parada · medición en una jornada real · modo sin conexión |
 | **Excluye** | Operación en producción · pasarela de pago · boleta electrónica · GPS continuo · reabrir una ruta cerrada |
 

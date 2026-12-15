@@ -65,7 +65,7 @@ Las migraciones están en `supabase/migrations/`:
 | `20261215100000_cierre_ruta.sql` | `cerrar_ruta()`, pedido entregado desde la ruta y alta de usuarios sin correo fijo (PBI-14, ADR-05) |
 
 - **Proyecto nuevo (local):** `npx supabase db reset` aplica las migraciones y la semilla. Requiere Docker.
-- **Proyecto nuevo (remoto):** `npx supabase link --project-ref <ref>` y luego `npx supabase db push`.
+- **Proyecto nuevo (remoto):** `npx supabase link --project-ref <ref>` y luego `npx supabase db push --linked`.
 - **Base compartida del equipo:** el esquema base ya existe. **No** se ejecuta `20261026140000_esquema_base.sql`.
 
 ### Datos de ensayo
