@@ -49,6 +49,8 @@ export interface ProductoData {
     stock_minimo: number;
     precio_venta_actual: number;
     activo: boolean;
+    volumen_m3: number | null;
+    peso_kg: number | null;
 }
 
 export interface CategoriaData {
@@ -670,6 +672,8 @@ export function InventarioClient({ productos, categorias, totalPages = 1, curren
                             stock_minimo: editingProducto.stock_minimo,
                             precio_venta_actual: editingProducto.precio_venta_actual,
                             activo: editingProducto.activo,
+                            volumen_m3: editingProducto.volumen_m3,
+                            peso_kg: editingProducto.peso_kg,
                         }
                         : null
                 }

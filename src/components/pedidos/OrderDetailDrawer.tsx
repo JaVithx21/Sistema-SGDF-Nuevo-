@@ -33,6 +33,9 @@ interface OrderDetailDrawerProps {
     detalles: PedidoDetalleResult['detalles'];
     pagos: PedidoDetalleResult['pagos'];
     loading: boolean;
+    /** Error del último cambio de estado (DEF-20); null = sin error. */
+    error?: string | null;
+    guardando?: boolean;
     // Callbacks for actions
     onAnular: (id: number) => void;
     onCambiarEstado: (id: number) => void;
@@ -63,7 +66,6 @@ function formatFecha(iso: string): string {
 function StatusBadge({ estado }: { estado: string }) {
     const styles: Record<string, string> = {
         pendiente: 'bg-amber-50 text-amber-600 border-amber-100',
-        confirmado: 'bg-blue-50 text-blue-600 border-blue-100',
         entregado: 'bg-emerald-50 text-emerald-600 border-emerald-100',
         anulado: 'bg-rose-50 text-rose-600 border-rose-100',
     };
@@ -108,6 +110,8 @@ export function OrderDetailDrawer({
     detalles,
     pagos,
     loading,
+    error = null,
+    guardando = false,
     onAnular,
     onCambiarEstado,
     onRegistrarPago,
@@ -497,6 +501,12 @@ export function OrderDetailDrawer({
                     )}
                 </div>
 
+                {error && (
+                    <p className="mx-6 mb-3 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-medium" role="alert">
+                        {error}
+                    </p>
+                )}
+
                 {/* Footer Actions */}
                 <footer className="p-6 border-t border-slate-100 bg-white grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
                     <button
@@ -509,7 +519,7 @@ export function OrderDetailDrawer({
                     </button>
                     <button
                         onClick={() => pedido && onAnular(pedido.id)}
-                        disabled={loading || pedido?.estado === 'anulado' || pedido?.estado === 'entregado'}
+                        disabled={loading || guardando || pedido?.estado !== 'pendiente'}
                         className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black text-rose-500 bg-rose-50 hover:bg-rose-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed outline-none focus:ring-2 focus:ring-rose-500"
                         title={pedido?.estado === 'entregado' ? 'No se puede anular un pedido entregado' : 'Anular pedido'}
                     >
@@ -518,11 +528,11 @@ export function OrderDetailDrawer({
                     </button>
                     <button
                         onClick={() => pedido && onCambiarEstado(pedido.id)}
-                        disabled={loading || pedido?.estado === 'anulado'}
+                        disabled={loading || guardando || pedido?.estado !== 'pendiente'}
                         className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-black text-[#005088] bg-blue-50 hover:bg-blue-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed outline-none focus:ring-2 focus:ring-[#005088]"
                     >
                         <RefreshCcw size={18} />
-                        Estado
+                        Entregado
                     </button>
                     <button
                         onClick={() => pedido && onRegistrarPago(pedido.id)}

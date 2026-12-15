@@ -13,17 +13,15 @@ import {
     TrendingUp,
     AlertCircle,
     ShoppingCart,
-    PackageCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { cambiarEstadoPedido, obtenerDetallePedido } from '@/app/(dashboard)/pedidos/actions';
 import type { PedidoDetalleResult } from '@/app/(dashboard)/pedidos/actions';
+import type { EstadoPedido } from '@/lib/pedidos/estados';
 import { OrderDetailDrawer } from '@/components/pedidos/OrderDetailDrawer';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-
-export type EstadoPedido = 'pendiente' | 'confirmado' | 'entregado' | 'anulado';
 
 export interface PedidoData {
     id: number;
@@ -67,7 +65,6 @@ function formatFecha(iso: string): string {
 
 const ESTADO_CONFIG: Record<EstadoPedido, { style: string; Icon: React.ComponentType<{ size?: number }> }> = {
     pendiente: { style: 'bg-amber-50 text-amber-600 border-amber-100', Icon: Clock },
-    confirmado: { style: 'bg-blue-50 text-blue-600 border-blue-100', Icon: PackageCheck },
     entregado: { style: 'bg-emerald-50 text-emerald-600 border-emerald-100', Icon: CheckCircle2 },
     anulado: { style: 'bg-rose-50 text-rose-600 border-rose-100', Icon: XCircle },
 };
@@ -106,8 +103,7 @@ function FinancialStatusBadge({ saldo, total }: { saldo: number; total: number }
 }
 
 const NEXT_ESTADO: Record<EstadoPedido, EstadoPedido | null> = {
-    pendiente: 'confirmado',
-    confirmado: 'entregado',
+    pendiente: 'entregado',
     entregado: null,
     anulado: null,
 };
@@ -125,6 +121,7 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
     const [searchQuery, setSearchQuery] = useState(searchParams?.get('query') || '');
     const [filterEstado, setFilterEstado] = useState<'' | EstadoPedido>((searchParams?.get('estado') as EstadoPedido) || '');
     const [isPending, startTransition] = useTransition();
+    const [error, setError] = useState<string | null>(null);
 
     // Drawer state
     const [drawerPedido, setDrawerPedido] = useState<PedidoData | null>(null);
@@ -176,18 +173,32 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
     // Filtered
     const filteredPedidos = pedidos;
 
-    const handleChangeEstado = (pedidoId: number, estado: EstadoPedido) => {
-        const next = NEXT_ESTADO[estado];
-        if (!next) return;
+    // El estado en pantalla cambia solo si la base lo guardó (DEF-20)
+    const aplicarEstado = (pedidoId: number, nuevo: EstadoPedido) => {
+        setError(null);
         startTransition(async () => {
-            await cambiarEstadoPedido(pedidoId, next);
-            if (drawerPedido && drawerPedido.id === pedidoId) {
-                setDrawerPedido({ ...drawerPedido, estado: next });
+            const res = await cambiarEstadoPedido(pedidoId, nuevo);
+            if (!res.success) {
+                setError(res.error ?? 'No se pudo actualizar el pedido.');
+                return;
             }
+            setDrawerPedido((prev) => (prev && prev.id === pedidoId ? { ...prev, estado: nuevo } : prev));
         });
     };
 
+    const handleChangeEstado = (pedidoId: number, estado: EstadoPedido) => {
+        const next = NEXT_ESTADO[estado];
+        if (next) aplicarEstado(pedidoId, next);
+    };
+
+    const handleAnular = (pedidoId: number) => {
+        if (confirm(`¿Estás seguro de que deseas anular el pedido #${pedidoId}? Se devolverá el stock de los productos.`)) {
+            aplicarEstado(pedidoId, 'anulado');
+        }
+    };
+
     const handleViewDetail = async (pedido: PedidoData) => {
+        setError(null);
         setDrawerPedido(pedido);
         setDrawerLoading(true);
         const result = await obtenerDetallePedido(pedido.id);
@@ -226,6 +237,12 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
                     </button>
                 </Link>
             </div>
+
+            {error && (
+                <p className="flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm" role="alert">
+                    <AlertCircle size={16} className="shrink-0" /> {error}
+                </p>
+            )}
 
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -281,7 +298,6 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
                 >
                     <option value="">Todos los estados</option>
                     <option value="pendiente">Pendiente</option>
-                    <option value="confirmado">Confirmado</option>
                     <option value="entregado">Entregado</option>
                     <option value="anulado">Anulado</option>
                 </select>
@@ -346,7 +362,8 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
                                                 </button>
                                                 {NEXT_ESTADO[p.estado] && (
                                                     <button
-                                                        title={`Cambiar a ${NEXT_ESTADO[p.estado]}`}
+                                                        title="Marcar como entregado"
+                                                        aria-label={`Marcar el pedido ${p.id} como entregado`}
                                                         disabled={isPending}
                                                         onClick={() => handleChangeEstado(p.id, p.estado)}
                                                         className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all disabled:opacity-50"
@@ -359,13 +376,7 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
                                                     <button
                                                         title="Anular Pedido"
                                                         disabled={isPending}
-                                                        onClick={() => {
-                                                            if (confirm(`¿Estás seguro de que deseas anular el pedido #${p.id}? Se devolverá el stock de los productos.`)) {
-                                                                startTransition(async () => {
-                                                                    await cambiarEstadoPedido(p.id, 'anulado');
-                                                                });
-                                                            }
-                                                        }}
+                                                        onClick={() => handleAnular(p.id)}
                                                         className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all disabled:opacity-50"
                                                     >
                                                         <XCircle size={18} />
@@ -422,18 +433,9 @@ export function PedidosClient({ pedidos, totalPages = 1, currentPage = 1, totalR
                 detalles={drawerDetalles}
                 pagos={drawerPagos}
                 loading={drawerLoading}
-                onAnular={(id) => {
-                    if (drawerPedido && drawerPedido.estado === 'entregado') {
-                        alert('No se puede anular un pedido que ya fue entregado.');
-                        return;
-                    }
-                    if (confirm(`¿Estás seguro de que deseas anular el pedido #${id}? Se devolverá el stock de los productos.`)) {
-                        startTransition(async () => {
-                            await cambiarEstadoPedido(id, 'anulado');
-                            if (drawerPedido) setDrawerPedido({ ...drawerPedido, estado: 'anulado' });
-                        });
-                    }
-                }}
+                error={error}
+                guardando={isPending}
+                onAnular={handleAnular}
                 onCambiarEstado={(id) => {
                     if (drawerPedido) handleChangeEstado(id, drawerPedido.estado);
                 }}

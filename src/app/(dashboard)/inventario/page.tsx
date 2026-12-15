@@ -23,7 +23,7 @@ export default async function InventarioPage(
     // ─── Fetch productos (con paginación y filtros) ─────────────────────
     let supabaseQuery = supabase
         .from('productos')
-        .select('id, nombre, descripcion, categoria_id, varas_por_paquete, maneja_cajas, paquetes_por_caja, stock_actual, stock_minimo, precio_venta_actual, activo, categorias!inner(nombre)', { count: 'exact' });
+        .select('id, nombre, descripcion, categoria_id, varas_por_paquete, maneja_cajas, paquetes_por_caja, stock_actual, stock_minimo, precio_venta_actual, activo, volumen_unitario_m3, peso_unitario_kg, categorias!inner(nombre)', { count: 'exact' });
 
     if (query) {
         supabaseQuery = supabaseQuery.ilike('nombre', `%${query}%`);
@@ -61,6 +61,8 @@ export default async function InventarioPage(
         stock_minimo: p.stock_minimo,
         precio_venta_actual: Number(p.precio_venta_actual),
         activo: p.activo,
+        volumen_m3: p.volumen_unitario_m3 === null ? null : Number(p.volumen_unitario_m3),
+        peso_kg: p.peso_unitario_kg === null ? null : Number(p.peso_unitario_kg),
     }));
 
     const categorias: CategoriaData[] = (categoriasRes.data ?? []).map((c) => ({
