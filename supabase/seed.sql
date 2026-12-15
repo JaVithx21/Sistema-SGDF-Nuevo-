@@ -130,6 +130,12 @@ BEGIN
     VALUES (coalesce(v_auth_id, gen_random_uuid()), v_email_chofer, 'Chofer de Prueba (seed)', 'chofer')
     ON CONFLICT (email) DO NOTHING;
 
+    -- ─── Jefe de prueba (DEF-19): en una base nueva alguien debe poder planificar
+    INSERT INTO usuarios (id, email, nombre, rol)
+    VALUES (coalesce((SELECT id FROM auth.users WHERE email = 'jefe.prueba@sgdf.test'), gen_random_uuid()),
+            'jefe.prueba@sgdf.test', 'Jefe de Prueba (seed)', 'jefe_operaciones')
+    ON CONFLICT (email) DO NOTHING;
+
     IF v_auth_id IS NULL THEN
         RAISE NOTICE 'No existe % en auth.users: créalo en Authentication → Users y vuelve a correr la semilla para crear el chofer y la ruta de hoy.', v_email_chofer;
         RETURN;

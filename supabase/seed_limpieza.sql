@@ -24,6 +24,9 @@ DELETE FROM pagos
  WHERE pedido_id IN (SELECT id FROM pedidos_seed)
     OR parada_id IN (SELECT rp.id FROM ruta_paradas rp WHERE rp.ruta_id IN (SELECT id FROM rutas_seed));
 
+-- Liquidaciones antes que sus rutas (la llave foránea no tiene cascada)
+DELETE FROM liquidaciones_ruta WHERE ruta_id IN (SELECT id FROM rutas_seed);
+
 -- Rutas (las paradas caen en cascada)
 DELETE FROM rutas_diarias WHERE id IN (SELECT id FROM rutas_seed);
 
@@ -43,7 +46,7 @@ DELETE FROM productos WHERE nombre LIKE '% (seed)';
 DELETE FROM categorias WHERE nombre = 'Flores (seed)';
 
 DELETE FROM choferes WHERE nombre_completo = 'Chofer de Prueba (seed)';
-DELETE FROM usuarios WHERE email = 'chofer.prueba@sgdf.test';
+DELETE FROM usuarios WHERE email IN ('chofer.prueba@sgdf.test', 'jefe.prueba@sgdf.test');
 DELETE FROM vehiculos WHERE patente IN ('SEED01', 'SEED02');
 DELETE FROM sucursales WHERE nombre = 'Peralillo (seed)';
 

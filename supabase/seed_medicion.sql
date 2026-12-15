@@ -98,6 +98,15 @@ BEGIN
               WHERE rd.fecha = v_hoy AND (rd.chofer_id = v_chofer OR rd.vehiculo_id = v_vehiculo))
         OR pedido_id IN (SELECT id FROM pedidos WHERE nota = 'Pedido de medición (seed)');
 
+    -- Si la ruta ya se cerró, su liquidación va antes (la llave no tiene cascada)
+    DELETE FROM liquidaciones_ruta
+     WHERE ruta_id IN (SELECT id FROM rutas_diarias
+                        WHERE fecha = v_hoy AND (chofer_id = v_chofer OR vehiculo_id = v_vehiculo));
+
+    -- Los pedidos entregados en una medición anterior vuelven a pendiente (DEF-18)
+    UPDATE pedidos SET estado = 'pendiente'
+     WHERE nota = 'Pedido de medición (seed)' AND estado = 'entregado';
+
     DELETE FROM rutas_diarias
      WHERE fecha = v_hoy AND (chofer_id = v_chofer OR vehiculo_id = v_vehiculo);
 

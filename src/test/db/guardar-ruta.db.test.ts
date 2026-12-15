@@ -206,7 +206,7 @@ describe('guardar_ruta() (PGlite)', () => {
         });
     });
 
-    describe('DEF-15 · atomicidad', () => {
+    describe('REG-07 · DEF-15 · atomicidad', () => {
         it('3.ª parada con un pedido inexistente → error y 0 rutas y 0 paradas', async () => {
             const chofer = await crearChofer(13, null);
             const pedidos = [await crearPedido(), await crearPedido(), 999_999];
