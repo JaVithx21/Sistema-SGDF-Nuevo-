@@ -53,7 +53,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe('guardarRuta() ante una solicitud manipulada (AC-02-guardado, DEF-14)', () => {
+describe('REG-07 · guardarRuta() ante una solicitud manipulada (AC-02-guardado, DEF-14)', () => {
     it('AC-02-guardado: con las paradas reordenadas responde el error y no llega a la base', async () => {
         const ruta = rutaFirmada();
         ruta.paradas = [{ ...ruta.paradas[1], orden: 1 }, { ...ruta.paradas[0], orden: 2 }];

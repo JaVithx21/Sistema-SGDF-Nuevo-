@@ -120,7 +120,7 @@ describe('Permisos por rol (PGlite)', () => {
         });
     });
 
-    describe('funciones heredadas (AC-SEC-02 · DEF-09)', () => {
+    describe('REG-08 · funciones heredadas (AC-SEC-02 · DEF-09)', () => {
         const liquidar = (sub: string | null) => comoUsuario(db, sub, (tx) =>
             tx.query('SELECT liquidar_ruta($1, 10, 1, 1050)', [ids.ruta]));
         const sincronizar = (sub: string | null) => comoUsuario(db, sub, (tx) =>
@@ -167,7 +167,7 @@ describe('Permisos por rol (PGlite)', () => {
         });
     });
 
-    describe('chofer sin acceso directo (AC-SEC-01 · DEF-10)', () => {
+    describe('REG-08 · chofer sin acceso directo (AC-SEC-01 · DEF-10)', () => {
         it('lectura: el chofer ve 0 filas en clientes, pedidos, detalle_pedidos y pagos', async () => {
             expect(await contarVisibles(ids.chofer)).toEqual({ clientes: 0, pedidos: 0, detalle_pedidos: 0, pagos: 0 });
         });

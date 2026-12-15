@@ -158,7 +158,7 @@ describe('Cobro en terreno (PGlite)', () => {
     describe('cobro junto con la entrega', () => {
         let paradaCob01 = 0;
 
-        it('AC-COB-01 · entregado con $25.000 en efectivo sobre un saldo de $25.000', async () => {
+        it('REG-06 · AC-COB-01 · entregado con $25.000 en efectivo sobre un saldo de $25.000', async () => {
             const { parada, pedido } = await nuevaParada(25000);
             paradaCob01 = parada;
             await marcar(ids.choferA, parada, 'entregado', null, { monto: 25000, metodo: 'efectivo' });
@@ -190,7 +190,7 @@ describe('Cobro en terreno (PGlite)', () => {
             expect(await saldo(pedido)).toBe(25000);
         });
 
-        it('AC-COB-04 · una segunda llamada sobre la misma parada falla y sigue habiendo 1 pago', async () => {
+        it('REG-06 · AC-COB-04 · una segunda llamada sobre la misma parada falla y sigue habiendo 1 pago', async () => {
             await expect(marcar(ids.choferA, paradaCob01, 'entregado', null, { monto: 1000, metodo: 'efectivo' }))
                 .rejects.toMatchObject({ code: 'P0001', message: expect.stringMatching(/ya fue marcada/) });
             expect(await pagosDeParada(paradaCob01)).toHaveLength(1);
@@ -260,7 +260,7 @@ describe('Cobro en terreno (PGlite)', () => {
         });
     });
 
-    describe('RNF-CONF-02 · envíos repetidos', () => {
+    describe('REG-06 · RNF-CONF-02 · envíos repetidos', () => {
         it('50 llamadas a la misma parada con cobro dejan exactamente 1 pago', async () => {
             const { parada, pedido } = await nuevaParada(25000);
             const resultados = await Promise.allSettled(Array.from({ length: 50 }, () =>
