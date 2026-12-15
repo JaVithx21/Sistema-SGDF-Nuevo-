@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireAuth, requireRole } from '@/lib/security/auth-guard';
 import { rolesDelModulo } from '@/constants/roles';
+import { columnasMedidas, validarMedidas } from '@/lib/inventario/medidas';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
@@ -19,6 +20,9 @@ interface ProductoFormData {
     stock_minimo: number;
     precio_venta_actual: number;
     activo: boolean;
+    /** Por paquete; null = sin indicar (RSK-03). */
+    volumen_m3: number | null;
+    peso_kg: number | null;
 }
 
 interface CategoriaFormData {
@@ -40,6 +44,9 @@ export async function crearProducto(data: ProductoFormData): Promise<ActionResul
     const cookieStore = await cookies();
     const supabase = createClient(cookieStore);
 
+    const medidas = validarMedidas(data);
+    if (!medidas.ok) return { success: false, error: medidas.error };
+
     const { error } = await supabase
         .from('productos')
         .insert({
@@ -53,6 +60,7 @@ export async function crearProducto(data: ProductoFormData): Promise<ActionResul
             stock_minimo: data.stock_minimo,
             precio_venta_actual: data.precio_venta_actual,
             activo: data.activo,
+            ...columnasMedidas(medidas.medidas),
         });
 
     if (error) {
@@ -73,6 +81,9 @@ export async function actualizarProducto(
     const cookieStore = await cookies();
     const supabase = createClient(cookieStore);
 
+    const medidas = validarMedidas(data);
+    if (!medidas.ok) return { success: false, error: medidas.error };
+
     const { error } = await supabase
         .from('productos')
         .update({
@@ -86,6 +97,7 @@ export async function actualizarProducto(
             stock_minimo: data.stock_minimo,
             precio_venta_actual: data.precio_venta_actual,
             activo: data.activo,
+            ...columnasMedidas(medidas.medidas),
         })
         .eq('id', id);
 

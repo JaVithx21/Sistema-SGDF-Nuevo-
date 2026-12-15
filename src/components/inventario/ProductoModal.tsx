@@ -26,6 +26,8 @@ interface ProductoModalProps {
         stock_minimo: number;
         precio_venta_actual: number;
         activo: boolean;
+        volumen_m3: number | null;
+        peso_kg: number | null;
     } | null;
     onSubmit: (data: {
         nombre: string;
@@ -38,6 +40,8 @@ interface ProductoModalProps {
         stock_minimo: number;
         precio_venta_actual: number;
         activo: boolean;
+        volumen_m3: number | null;
+        peso_kg: number | null;
     }) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -62,6 +66,9 @@ export function ProductoModal({ isOpen, onClose, categorias, producto, onSubmit 
     const [varasPorPaquete, setVarasPorPaquete] = useState(producto?.varas_por_paquete ?? 1);
     const [precioVenta, setPrecioVenta] = useState(producto?.precio_venta_actual ?? 0);
     const [stockMinimo, setStockMinimo] = useState(producto?.stock_minimo ?? 0);
+    // Medidas por paquete: las usa Rutas para la capacidad del furgón (RSK-03)
+    const [volumen, setVolumen] = useState(producto?.volumen_m3?.toString() ?? '');
+    const [peso, setPeso] = useState(producto?.peso_kg?.toString() ?? '');
     // El modal no edita `activo` (se usa desactivar/reactivar); solo se conserva el valor actual.
     const [activo] = useState(producto?.activo ?? true);
 
@@ -116,6 +123,8 @@ export function ProductoModal({ isOpen, onClose, categorias, producto, onSubmit 
                 stock_minimo: stockMinimo,
                 precio_venta_actual: precioVenta,
                 activo,
+                volumen_m3: volumen.trim() === '' ? null : Number(volumen),
+                peso_kg: peso.trim() === '' ? null : Number(peso),
             });
 
             if (result.success) {
@@ -149,7 +158,7 @@ export function ProductoModal({ isOpen, onClose, categorias, producto, onSubmit 
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="p-6 space-y-5">
                     {error && (
-                        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-3 rounded-lg font-medium">
+                        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-3 rounded-lg font-medium" role="alert">
                             {error}
                         </div>
                     )}
@@ -230,6 +239,49 @@ export function ProductoModal({ isOpen, onClose, categorias, producto, onSubmit 
                                 className={InputStyle}
                             />
                         </div>
+                    </div>
+
+                    {/* Volumen y peso por paquete (RSK-03) */}
+                    <div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label htmlFor="producto-volumen" className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                                    Volumen / Paquete (m³)
+                                </label>
+                                <input
+                                    id="producto-volumen"
+                                    type="number"
+                                    min={0.00001}
+                                    max={100}
+                                    step="any"
+                                    value={volumen}
+                                    onChange={(e) => setVolumen(e.target.value)}
+                                    placeholder="Ej: 0.02"
+                                    aria-describedby="producto-medidas-ayuda"
+                                    className={InputStyle}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="producto-peso" className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                                    Peso / Paquete (kg)
+                                </label>
+                                <input
+                                    id="producto-peso"
+                                    type="number"
+                                    min={0}
+                                    max={10000}
+                                    step="any"
+                                    value={peso}
+                                    onChange={(e) => setPeso(e.target.value)}
+                                    placeholder="Ej: 1.5"
+                                    aria-describedby="producto-medidas-ayuda"
+                                    className={InputStyle}
+                                />
+                            </div>
+                        </div>
+                        <p id="producto-medidas-ayuda" className="text-[11px] text-slate-500 mt-1">
+                            Sin estos datos, la ruta no puede controlar bien la capacidad del furgón.
+                        </p>
                     </div>
 
                     {/* ═══════════════════════════════════════════════════════ */}

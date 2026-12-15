@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/security/auth-guard';
 import { rolesDelModulo } from '@/constants/roles';
+import { esEstadoPedido, motivoCambioInvalido, type EstadoPedido } from '@/lib/pedidos/estados';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
@@ -115,21 +116,19 @@ export async function crearPedido(data: NuevoPedidoData): Promise<ActionResult> 
 }
 
 // ─── CAMBIAR ESTADO DE PEDIDO ───────────────────────────────────────────────
-// Flujo válido: pendiente → confirmado → entregado
-// Anulación permitida solo desde: pendiente o confirmado (NO entregado)
-// Al anular se devuelve el stock de cada producto
+// Flujo: pendiente → entregado, o pendiente → anulado (DEF-20).
+// Al anular, el trigger trg_anulacion_pedido devuelve el stock.
 
-export async function cambiarEstadoPedido(
-    id: number,
-    nuevoEstado: 'pendiente' | 'confirmado' | 'entregado' | 'anulado'
-): Promise<ActionResult> {
+export async function cambiarEstadoPedido(id: number, nuevoEstado: EstadoPedido): Promise<ActionResult> {
     const { error: authError } = await requireRole(rolesDelModulo('pedidos'));
     if (authError) return { success: false, error: authError };
+
+    if (!Number.isInteger(id) || id <= 0) return { success: false, error: 'Pedido no válido.' };
+    if (!esEstadoPedido(nuevoEstado)) return { success: false, error: 'Estado de pedido no válido.' };
 
     const cookieStore = await cookies();
     const supabase = createClient(cookieStore);
 
-    // 1. Obtener el estado actual del pedido
     const { data: pedidoActual, error: fetchError } = await supabase
         .from('pedidos')
         .select('estado')
@@ -140,35 +139,24 @@ export async function cambiarEstadoPedido(
         return { success: false, error: 'No se pudo obtener el pedido.' };
     }
 
-    const estadoActual = pedidoActual.estado;
+    const motivo = motivoCambioInvalido(pedidoActual.estado, nuevoEstado);
+    if (motivo) return { success: false, error: motivo };
 
-    // 2. Validar que no se pueda anular un pedido ya entregado
-    if (nuevoEstado === 'anulado' && estadoActual === 'entregado') {
-        return {
-            success: false,
-            error: 'No se puede anular un pedido que ya fue entregado. Las flores ya salieron de bodega.',
-        };
-    }
-
-    // 3. Validar que no se pueda cambiar un pedido ya anulado
-    if (estadoActual === 'anulado') {
-        return {
-            success: false,
-            error: 'No se puede modificar un pedido anulado.',
-        };
-    }
-
-    // 4. Si se está anulando, el trigger de la base de datos (trg_anulacion_pedido)
-    // se encargará de registrar la devolución del stock automáticamente.
-
-    // 5. Actualizar el estado
-    const { error } = await supabase
+    // Solo si sigue pendiente: el chofer pudo entregarlo entre la lectura y este
+    // cambio, y anularlo devolvería un stock que ya salió (DEF-18).
+    const { data: actualizados, error } = await supabase
         .from('pedidos')
         .update({ estado: nuevoEstado })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('estado', 'pendiente')
+        .select('id');
 
     if (error) {
-        return { success: false, error: error.message };
+        console.error('[pedidos] cambiar estado:', error.code, error.message);
+        return { success: false, error: 'No se pudo actualizar el pedido. Intenta de nuevo.' };
+    }
+    if (!actualizados?.length) {
+        return { success: false, error: 'El pedido cambió mientras lo revisabas. Recarga la página.' };
     }
 
     revalidatePath('/pedidos');
