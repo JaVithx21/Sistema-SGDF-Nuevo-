@@ -13,10 +13,11 @@ export { ZONA_OPERACION };
  * debe bloquear el guardado (PBI-01).
  *
  * Se ejecuta solo en el servidor: la key no llega al navegador y la CSP
- * (connect-src) no necesita permitir api.openrouteservice.org.
+ * (connect-src) no necesita permitir api.heigit.org.
  */
 
-const ORS_GEOCODE_URL = 'https://api.openrouteservice.org/geocode/search';
+// DEF-23: api.openrouteservice.org dejó de funcionar el 2026-11-24 (responde 410).
+const ORS_GEOCODE_URL = 'https://api.heigit.org/pelias/v1/search';
 const TIMEOUT_MS = 5000;
 
 // DEF-08: sin límite, una dirección ambigua (p. ej. "Plaza de Armas, Peralillo,

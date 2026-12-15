@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
+import { version } from '../../../package.json';
 
 interface LoginCardProps {
     children: ReactNode;
@@ -27,7 +28,7 @@ export function LoginCard({ children }: LoginCardProps) {
             {children}
 
             <div className="mt-8 text-center text-xs text-gray-500">
-                Sistema de Gestión Distribuidora de Flores v2.4.0
+                Sistema de Gestión Distribuidora de Flores v{version}
                 <br />
                 Uso restringido a personal autorizado.
             </div>

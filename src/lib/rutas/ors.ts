@@ -12,10 +12,12 @@ import {
 } from './optimizador';
 
 // Solo servidor: el token de ORS nunca llega al navegador y la CSP
-// (connect-src) no necesita permitir api.openrouteservice.org.
+// (connect-src) no necesita permitir api.heigit.org.
 
-const URL_OPTIMIZACION = 'https://api.openrouteservice.org/optimization';
-const URL_DIRECCIONES = 'https://api.openrouteservice.org/v2/directions/driving-car/geojson';
+// DEF-23: api.openrouteservice.org dejó de funcionar el 2026-11-24 (responde 410).
+// https://ask.openrouteservice.org/t/7912
+const URL_OPTIMIZACION = 'https://api.heigit.org/vroom/v0';
+const URL_DIRECCIONES = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson';
 /** SPK-01: máximo medido 2,69 s con 50 paradas → 8 s deja ~3× de margen (DEC-07). */
 const TIMEOUT_MS = 8000;
 /** DEC-07 (DEF-13): sobre 3 s, por encima de todo lo medido en SPK-01, se avisa. */

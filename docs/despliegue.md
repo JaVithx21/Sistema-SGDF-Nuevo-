@@ -13,7 +13,7 @@ Cada paso indica qué hacer, qué resultado esperar y cómo comprobarlo. Si algo
 | Node.js 20.9 o superior, con npm ([nodejs.org](https://nodejs.org)) | Construir y ejecutar la aplicación | `node --version` |
 | Git ([git-scm.com](https://git-scm.com)) | Descargar el código | `git --version` |
 | Cuenta en [Supabase](https://supabase.com) | Base de datos y usuarios | Puedes entrar al panel |
-| Clave de [OpenRouteService](https://openrouteservice.org) (opcional) | Calcular rutas por calles reales | Sin ella la ruta se calcula igual, marcada como «simulada» |
+| Clave de [OpenRouteService](https://account.heigit.org) (opcional) | Calcular rutas por calles reales | Sin ella la ruta se calcula igual, marcada como «simulada» |
 
 Se necesita conexión a internet durante la instalación y el uso. Los comandos funcionan en PowerShell, macOS y Linux.
 
@@ -85,7 +85,7 @@ Abre `.env.local` y completa:
 | `NEXT_PUBLIC_SUPABASE_URL` | Sí | Pública | Supabase → *Project Settings → Data API*, campo *Project URL* |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Pública | Supabase → *Project Settings → API Keys*, clave *Publishable* |
 | `RUTAS_FIRMA_SECRET` | Sí | **Secreta** | La generas tú con el comando de abajo. Mínimo 32 caracteres |
-| `ORS_API_KEY` | No | **Secreta** | Panel de OpenRouteService |
+| `ORS_API_KEY` | No | **Secreta** | [account.heigit.org](https://account.heigit.org): crear la cuenta gratuita y copiar la clave |
 | Las demás | No | — | Se dejan vacías para esta instalación |
 
 ```bash
