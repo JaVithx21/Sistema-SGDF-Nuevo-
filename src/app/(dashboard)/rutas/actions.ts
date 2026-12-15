@@ -6,6 +6,7 @@ import { obtenerParametrosOperacionales } from '@/lib/parametros';
 import { calcularConOrs } from '@/lib/rutas/ors';
 import { FirmaNoConfiguradaError, firmarRuta, verificarFirma, type RutaSinFirma } from '@/lib/rutas/firma';
 import { esFechaIso, hoyEnChile } from '@/lib/rutas/fecha';
+import { validarCierre } from '@/lib/rutas/validar-cierre';
 import { horaASegundos, m3ADm3, segundosAHora, type ParadaEntrada } from '@/lib/rutas/optimizador';
 import type { UserRole } from '@/constants/roles';
 import type { RutaCalculada } from '@/types/planificador';
@@ -44,7 +45,7 @@ const SIN_SECRETO = 'Falta configurar RUTAS_FIRMA_SECRET en el servidor (ver REA
 async function autorizar(): Promise<{ userId: string } | { error: string }> {
     const { user, role, error } = await requireAuth();
     if (error || !user || !role) return { error: error ?? 'No autenticado.' };
-    if (!ROLES_PLANIFICADOR.includes(role)) return { error: 'Solo administración o jefatura de operaciones pueden planificar rutas.' };
+    if (!ROLES_PLANIFICADOR.includes(role)) return { error: 'Solo administración o jefatura de operaciones pueden gestionar rutas.' };
     return { userId: user.id };
 }
 
@@ -355,4 +356,50 @@ export async function guardarRuta(input: {
     revalidatePath('/rutas');
     revalidatePath('/mi-ruta');
     return { success: true, data: { rutaId: Number(rutaId) } };
+}
+
+// ─── CERRAR RUTA (PBI-14) ───────────────────────────────────────────────────
+// cerrar_ruta() calcula los cobros desde la base, exige todas las paradas
+// marcadas y deja una sola liquidación por ruta (ADR-05). Aquí solo se validan
+// los datos que ingresa el jefe.
+
+export async function cerrarRuta(input: {
+    rutaId: number;
+    efectivoRecibido: number;
+    kmReales: number;
+    litros: number;
+    nota?: string;
+}): Promise<Resultado<{ liquidacionId: number }>> {
+    const auth = await autorizar();
+    if ('error' in auth) return { success: false, error: auth.error };
+
+    if (!esId(input.rutaId)) return { success: false, error: 'Ruta no válida.' };
+    // El efectivo registrado lo lee la base: no se confía en el del navegador
+    const validacion = validarCierre({ ...input, efectivoRegistrado: null });
+    if (!validacion.ok) return { success: false, error: validacion.error };
+    const { efectivoRecibido, kmReales, litros, nota } = validacion.cierre;
+
+    const cookieStore = await cookies();
+    const supabase = createClient(cookieStore);
+
+    const { data: liquidacionId, error } = await supabase.rpc('cerrar_ruta', {
+        p_ruta_id: input.rutaId,
+        p_efectivo_recibido: efectivoRecibido,
+        p_km_reales: kmReales,
+        p_litros: litros,
+        p_nota: nota,
+    });
+
+    if (error) {
+        if (error.code === '42501') return { success: false, error: 'No tienes permiso para cerrar rutas.' };
+        if (error.code === 'P0001') return { success: false, error: error.message };
+        if (error.code === 'PGRST202') {
+            return { success: false, error: 'Falta aplicar la migración de cierre de ruta en la base (ver docs/despliegue.md).' };
+        }
+        console.error('[rutas] cerrar_ruta:', error.code, error.message);
+        return { success: false, error: 'No se pudo cerrar la ruta. Revisa tu conexión e intenta de nuevo.' };
+    }
+
+    revalidatePath('/rutas');
+    return { success: true, data: { liquidacionId: Number(liquidacionId) } };
 }

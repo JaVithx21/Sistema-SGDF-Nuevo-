@@ -90,7 +90,7 @@ export function LoginForm() {
         <div className="space-y-6">
             {/* ─── Alerta de error (incluye errores de OAuth) ───────────── */}
             {error && (
-                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3" role="alert">
                     <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
                     <p className="text-sm text-red-700 font-medium">{error}</p>
                 </div>
@@ -128,7 +128,7 @@ export function LoginForm() {
                         label="Mantener sesión"
                     />
 
-                    <Link href="/recover" className="text-sm font-medium text-[#005088] hover:text-[#003d66] hover:underline focus:outline-none transition-colors">
+                    <Link href="/recover" className="text-sm font-medium text-[#005088] hover:text-[#003d66] hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#005088] transition-colors">
                         ¿Olvidaste tu contraseña?
                     </Link>
                 </div>
